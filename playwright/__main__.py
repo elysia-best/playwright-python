@@ -21,10 +21,26 @@ from playwright._impl._driver import (
     node_launch_error,
 )
 from playwright._impl._errors import Error
+from playwright._impl._loongarch import should_skip_install
 
 
 def main() -> None:
     try:
+        args = sys.argv[1:]
+        if (
+            should_skip_install()
+            and args[:1] in (["install"], ["install-deps"])
+            and "--help" not in args
+            and "-h" not in args
+        ):
+            # Python: no loongarch64 browser or dependency builds are available.
+            print(
+                "loongarch64: browser and dependency downloads are skipped by default. "
+                "Use the browsers on PATH, or set PLAYWRIGHT_LOONGARCH_ALLOW_INSTALL=1 "
+                "to run this command anyway.",
+                file=sys.stderr,
+            )
+            sys.exit(0)
         driver_executable, driver_cli = compute_driver_executable()
         try:
             completed_process = subprocess.run(

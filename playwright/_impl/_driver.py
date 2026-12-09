@@ -20,6 +20,7 @@ from typing import Tuple
 
 import playwright
 from playwright._impl._errors import Error
+from playwright._impl._loongarch import is_loongarch64, node_executable_from_path
 from playwright._repo_version import version
 
 
@@ -27,6 +28,9 @@ def compute_driver_executable() -> Tuple[str, str]:
     driver_path = Path(inspect.getfile(playwright)).parent / "driver"
     cli_path = str(driver_path / "package" / "cli.js")
     node_path = os.getenv("PLAYWRIGHT_NODEJS_PATH")
+    if not node_path and is_loongarch64():
+        # Python: the loongarch64 wheel has no bundled Node.js; use the system one.
+        node_path = node_executable_from_path()
     if node_path:
         return (node_path, cli_path)
     bundled_node = driver_path / ("node.exe" if sys.platform == "win32" else "node")

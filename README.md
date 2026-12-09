@@ -27,6 +27,18 @@ flags to `re.compile`, for example `re.compile("submit", re.IGNORECASE)`.
 The supported flags are
 `re.IGNORECASE`, `re.MULTILINE`, and `re.DOTALL`.
 
+## Linux on loongarch64
+
+Playwright for Python runs on Linux on loongarch64. The wheel has no Node.js and
+no browser builds. At run time, the client uses the Node.js, Chromium and Firefox
+executables on PATH. Set `PLAYWRIGHT_NODEJS_PATH` to select another Node.js
+executable. Pass `executable_path` to `launch()` to select another browser.
+
+`playwright install` and `playwright install-deps` do not download files on
+loongarch64. Upstream Playwright does not publish browser builds for this
+architecture. Set `PLAYWRIGHT_LOONGARCH_ALLOW_INSTALL=1` to run these commands
+anyway. WebKit is not supported on loongarch64.
+
 ## Example
 
 ```py

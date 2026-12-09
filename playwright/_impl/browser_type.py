@@ -26,6 +26,8 @@ Python differences:
 - Not ported, JavaScript only: launchServer() with BrowserServerLauncher and
   BrowserServer, connect(options) with options.wsEndpoint, and connectOverCDP()
   with an options object or a ConnectOverCDPTransport, with isConnectionTransport().
+- On loongarch64, launch() and launchPersistentContext() find the browser on PATH
+  when no executablePath or channel is given; see _loongarch.py.
 """
 
 import json
@@ -51,6 +53,11 @@ from playwright._impl._api_structures import (
     RecordVideoSize,
     ScreenSize,
     ViewportSize,
+)
+from playwright._impl._loongarch import (
+    browser_executable_from_path,
+    is_loongarch64,
+    launch_executable_path,
 )
 from playwright._impl.browser import Browser
 from playwright._impl.browser_context import (
@@ -98,9 +105,13 @@ class BrowserType(ChannelOwner):
 
     @property
     def executable_path(self) -> str:
-        if not self._initializer.get("executablePath"):
+        executable_path = self._initializer.get("executablePath")
+        # Python: on loongarch64 the driver sends no path; use the system browser.
+        if not executable_path and is_loongarch64():
+            executable_path = browser_executable_from_path(self.name)
+        if not executable_path:
             raise Error("Browser is not supported on current platform")
-        return self._initializer["executablePath"]
+        return executable_path
 
     @property
     def name(self) -> str:
@@ -158,6 +169,10 @@ class BrowserType(ChannelOwner):
 
         # Not ported: the logger option (JavaScript only).
         options = {**(self._playwright._default_launch_options or {}), **options}
+        # Python: on loongarch64 the driver has no default executable; use PATH.
+        options["executable_path"] = launch_executable_path(
+            self.name, options.get("executable_path"), options.get("channel")
+        )
         if options.get("traces_dir"):
             options["traces_dir"] = os.path.abspath(options["traces_dir"])
         launch_options = to_launch_params(options)
@@ -293,6 +308,10 @@ class BrowserType(ChannelOwner):
                 **(self._playwright._default_launch_options or {}),
                 **options,
             }
+        )
+        # Python: on loongarch64 the driver has no default executable; use PATH.
+        options["executable_path"] = launch_executable_path(
+            self.name, options.get("executable_path"), options.get("channel")
         )
         if options.get("traces_dir"):
             options["traces_dir"] = os.path.abspath(options["traces_dir"])

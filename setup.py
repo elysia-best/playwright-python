@@ -43,6 +43,17 @@ building_from_sdist = (Path(__file__).parent / "PKG-INFO").is_file()
 # "wheel" is the platform tag of the wheel name, as in base_wheel_bundles.
 sdist_bundle = {"wheel": "any.whl", "zip_name": "any"}
 
+
+def normalize_machine(machine: str) -> str:
+    """Use one wheel tag for the two names of the loongarch64 architecture."""
+    # Python: Linux reports "loongarch64"; some toolchains use "loong64".
+    return (
+        "loongarch64"
+        if machine.lower() in ("loongarch64", "loong64")
+        else machine.lower()
+    )
+
+
 base_wheel_bundles = [
     {
         "wheel": "macosx_10_13_x86_64.whl",
@@ -73,6 +84,14 @@ base_wheel_bundles = [
         "machine": "aarch64",
         "platform": "linux",
         "zip_name": "linux-arm64",
+    },
+    {
+        # Python: no Node.js or browser builds are bundled for loongarch64.
+        # The driver uses the Node.js on PATH; see playwright/_impl/_driver.py.
+        "wheel": "linux_loongarch64.whl",
+        "machine": "loongarch64",
+        "platform": "linux",
+        "zip_name": "loongarch64",
     },
     {
         "wheel": "win32.whl",
@@ -175,7 +194,7 @@ class PlaywrightBDistWheelCommand(BDistWheelCommand):
             wheel = list(
                 filter(
                     lambda wheel: wheel["platform"] == sys.platform
-                    and wheel["machine"] == platform.machine().lower(),
+                    and wheel["machine"] == normalize_machine(platform.machine()),
                     base_wheel_bundles,
                 )
             )[0]
@@ -238,7 +257,8 @@ class PlaywrightBDistWheelCommand(BDistWheelCommand):
                 map(
                     lambda wheel: wheel["zip_name"],
                     filter(
-                        lambda wheel: wheel["machine"] == platform.machine().lower()
+                        lambda wheel: wheel["machine"]
+                        == normalize_machine(platform.machine())
                         and wheel["platform"] == sys.platform,
                         base_wheel_bundles,
                     ),

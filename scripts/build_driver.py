@@ -21,15 +21,16 @@ of ``NODE_VERSION``. ``setup.py`` runs this when it builds a wheel. It:
 
 1. builds ``.upstream/`` with ``npm ci`` and ``npm run build`` (once per commit);
 2. packs ``packages/playwright-core`` with ``npm pack``;
-3. adds the Node.js binary of each platform, and writes
+3. adds the Node.js binary of each supported platform, and writes
    ``driver/playwright-<commit>-<suffix>.zip``::
 
        node | node.exe   - the Node.js binary
        LICENSE           - the Node.js license
        package/**        - the playwright-core npm package
 
-The ``any`` bundle, for the source distribution, has only ``package/**``: it runs
-with the Node.js of ``PLAYWRIGHT_NODEJS_PATH``.
+The ``any`` bundle, for the source distribution, and the ``loongarch64`` bundle
+have only ``package/**``: they run with the Node.js of ``PLAYWRIGHT_NODEJS_PATH``
+or, on loongarch64, with the Node.js found on PATH.
 
 A bundle that exists is not built again. ``.upstream/`` must be checked out at the
 commit in ``DRIVER_VERSION`` (``python scripts/upstream.py checkout``), with no local
@@ -76,6 +77,9 @@ PLATFORMS: List[Platform] = [
     Platform("mac-arm64", "darwin-arm64", False),
     Platform("linux", "linux-x64", False),
     Platform("linux-arm64", "linux-arm64", False),
+    # Python: nodejs.org has no loongarch64 binary, so this bundle has no Node.js.
+    # The wheel runs with the Node.js found on PATH.
+    Platform("loongarch64", "", False),
     Platform("win32_x64", "win-x64", True),
     Platform("win32_arm64", "win-arm64", True),
     Platform("any", "", False),  # the source distribution: no Node.js
