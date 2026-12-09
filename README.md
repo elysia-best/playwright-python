@@ -35,9 +35,11 @@ executables on PATH. Set `PLAYWRIGHT_NODEJS_PATH` to select another Node.js
 executable. Pass `executable_path` to `launch()` to select another browser.
 
 `playwright install` and `playwright install-deps` do not download files on
-loongarch64. Upstream Playwright does not publish browser builds for this
-architecture. Set `PLAYWRIGHT_LOONGARCH_ALLOW_INSTALL=1` to run these commands
-anyway. WebKit is not supported on loongarch64.
+loongarch64. This also holds for code that calls the Node.js driver directly,
+for example `nonebot-plugin-zssm`. Upstream Playwright does not publish browser
+builds or a dependency installer for this architecture. Set
+`PLAYWRIGHT_LOONGARCH_ALLOW_INSTALL=1` to run these commands anyway. WebKit is
+not supported on loongarch64.
 
 ## Example
 

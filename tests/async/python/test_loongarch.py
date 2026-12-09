@@ -14,6 +14,9 @@
 
 """Python only: tests of the loongarch64 support in this repository."""
 
+import shutil
+import subprocess
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -139,7 +142,29 @@ def test_should_use_node_from_path_on_loongarch(
     monkeypatch.delenv("PLAYWRIGHT_NODEJS_PATH", raising=False)
     executable, cli = _driver.compute_driver_executable()
     assert executable == "/usr/bin/node"
-    assert cli.endswith("cli.js")
+    assert cli == str(Path(_driver.__file__).parent / "_loongarch_cli.js")
+
+
+def test_driver_cli_should_skip_install_directly(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from playwright._impl import _driver
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is not on PATH")
+    assert node is not None
+    wrapper = Path(_driver.__file__).parent / "_loongarch_cli.js"
+    monkeypatch.delenv("PLAYWRIGHT_LOONGARCH_ALLOW_INSTALL", raising=False)
+    process = subprocess.run(
+        [node, str(wrapper), "install", "--with-deps", "firefox"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert process.returncode == 0
+    assert process.stdout == ""
+    assert "skipped by default" in process.stderr
 
 
 def test_cli_should_skip_install_on_loongarch(

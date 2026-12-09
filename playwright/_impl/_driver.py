@@ -25,12 +25,17 @@ from playwright._repo_version import version
 
 
 def compute_driver_executable() -> Tuple[str, str]:
-    driver_path = Path(inspect.getfile(playwright)).parent / "driver"
+    package_path = Path(inspect.getfile(playwright)).parent
+    driver_path = package_path / "driver"
     cli_path = str(driver_path / "package" / "cli.js")
     node_path = os.getenv("PLAYWRIGHT_NODEJS_PATH")
-    if not node_path and is_loongarch64():
-        # Python: the loongarch64 wheel has no bundled Node.js; use the system one.
-        node_path = node_executable_from_path()
+    if is_loongarch64():
+        # Python: callers that run the driver directly bypass `python -m playwright`,
+        # so the install skip must be in the CLI that they do run.
+        cli_path = str(package_path / "_impl" / "_loongarch_cli.js")
+        if not node_path:
+            # The loongarch64 wheel has no bundled Node.js; use the system one.
+            node_path = node_executable_from_path()
     if node_path:
         return (node_path, cli_path)
     bundled_node = driver_path / ("node.exe" if sys.platform == "win32" else "node")

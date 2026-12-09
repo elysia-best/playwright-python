@@ -17,7 +17,8 @@
 Upstream Playwright has no loongarch64 browser builds and no loongarch64 Node.js
 binary in the wheel. This module keeps the Python client usable there: it uses
 the system Node.js, finds Firefox and Chromium on PATH, and skips the browser
-and dependency downloads that can not work on this architecture.
+and dependency downloads that can not work on this architecture. The skip is
+also in the CLI passed to callers that run the driver directly.
 
 Set PLAYWRIGHT_LOONGARCH_ALLOW_INSTALL=1 to let install commands run anyway.
 """
