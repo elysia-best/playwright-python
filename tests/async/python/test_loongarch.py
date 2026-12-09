@@ -90,6 +90,14 @@ def test_should_use_browser_from_path_on_loongarch(
     )
 
 
+def test_should_use_bidi_channel_for_firefox_on_loongarch(
+    loongarch_host: None,
+) -> None:
+    assert _loongarch.launch_channel("firefox", None) == "moz-firefox"
+    assert _loongarch.launch_channel("chromium", None) is None
+    assert _loongarch.launch_channel("firefox", "firefox") == "firefox"
+
+
 def test_should_keep_explicit_path_and_channel_on_loongarch(
     loongarch_host: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -119,6 +127,7 @@ def test_should_keep_upstream_behavior_on_other_hosts(
         _loongarch, "shutil", SimpleNamespace(which=lambda name: "/opt/bin/chromium")
     )
     assert _loongarch.launch_executable_path("chromium", None, None) is None
+    assert _loongarch.launch_channel("firefox", None) is None
     assert not _loongarch.should_skip_install()
 
 

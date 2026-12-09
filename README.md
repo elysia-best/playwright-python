@@ -34,6 +34,11 @@ no browser builds. At run time, the client uses the Node.js, Chromium and Firefo
 executables on PATH. Set `PLAYWRIGHT_NODEJS_PATH` to select another Node.js
 executable. Pass `executable_path` to `launch()` to select another browser.
 
+Chromium uses the system binary with the standard DevTools protocol. Firefox
+uses the `moz-firefox` channel with WebDriver BiDi, because a Firefox from a
+distribution has no Playwright Juggler protocol. Firefox 129 or newer is
+required. Pass a `channel` to `launch()` to keep the upstream behavior.
+
 `playwright install` and `playwright install-deps` do not download files on
 loongarch64. This also holds for code that calls the Node.js driver directly,
 for example `nonebot-plugin-zssm`. Upstream Playwright does not publish browser

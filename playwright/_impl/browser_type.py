@@ -57,6 +57,7 @@ from playwright._impl._api_structures import (
 from playwright._impl._loongarch import (
     browser_executable_from_path,
     is_loongarch64,
+    launch_channel,
     launch_executable_path,
 )
 from playwright._impl.browser import Browser
@@ -173,6 +174,8 @@ class BrowserType(ChannelOwner):
         options["executable_path"] = launch_executable_path(
             self.name, options.get("executable_path"), options.get("channel")
         )
+        # Python: a system Firefox needs WebDriver BiDi, not Juggler.
+        options["channel"] = launch_channel(self.name, options.get("channel"))
         if options.get("traces_dir"):
             options["traces_dir"] = os.path.abspath(options["traces_dir"])
         launch_options = to_launch_params(options)
@@ -313,6 +316,8 @@ class BrowserType(ChannelOwner):
         options["executable_path"] = launch_executable_path(
             self.name, options.get("executable_path"), options.get("channel")
         )
+        # Python: a system Firefox needs WebDriver BiDi, not Juggler.
+        options["channel"] = launch_channel(self.name, options.get("channel"))
         if options.get("traces_dir"):
             options["traces_dir"] = os.path.abspath(options["traces_dir"])
         await self._instrumentation.run_before_create_browser_context(options)

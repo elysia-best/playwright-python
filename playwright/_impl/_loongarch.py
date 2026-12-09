@@ -18,7 +18,8 @@ Upstream Playwright has no loongarch64 browser builds and no loongarch64 Node.js
 binary in the wheel. This module keeps the Python client usable there: it uses
 the system Node.js, finds Firefox and Chromium on PATH, and skips the browser
 and dependency downloads that can not work on this architecture. The skip is
-also in the CLI passed to callers that run the driver directly.
+also in the CLI passed to callers that run the driver directly. Firefox uses
+the WebDriver BiDi channel because a system Firefox has no Juggler protocol.
 
 Set PLAYWRIGHT_LOONGARCH_ALLOW_INSTALL=1 to let install commands run anyway.
 """
@@ -67,6 +68,18 @@ def should_skip_install() -> bool:
     """Return True when install commands must do nothing on this host."""
     # Python: downloads have no loongarch64 build; an explicit opt-in is possible.
     return is_loongarch64() and os.getenv("PLAYWRIGHT_LOONGARCH_ALLOW_INSTALL") != "1"
+
+
+def launch_channel(browser_name: str, channel: Optional[str]) -> Optional[str]:
+    """Return the launch channel to use for a browser on loongarch64.
+
+    A Firefox from a distribution has no Juggler protocol. The moz-firefox
+    channel uses WebDriver BiDi, which a current system Firefox supports.
+    """
+    # Python: a channel set by the caller always keeps its upstream meaning.
+    if channel or not is_loongarch64() or browser_name != "firefox":
+        return channel
+    return "moz-firefox"
 
 
 def launch_executable_path(
