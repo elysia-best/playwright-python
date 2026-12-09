@@ -1,7 +1,10 @@
 **/__pycache__/
 # The microsoft/playwright checkout at the commit in DRIVER_VERSION (scripts/upstream.py).
 /.upstream/
-driver/
+driver/*
+# Python: the loongarch64 bundle is vendored so a git install can build the wheel
+# without a .upstream/ checkout (uv builds from git in an isolated directory).
+!driver/playwright-2cfa0bc6777a4b385a39d02c398738c850f03602-loongarch64.zip
 playwright/driver/
 playwright.egg-info/
 build/

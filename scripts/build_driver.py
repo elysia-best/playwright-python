@@ -78,7 +78,8 @@ PLATFORMS: List[Platform] = [
     Platform("linux", "linux-x64", False),
     Platform("linux-arm64", "linux-arm64", False),
     # Python: nodejs.org has no loongarch64 binary, so this bundle has no Node.js.
-    # The wheel runs with the Node.js found on PATH.
+    # The wheel runs with the Node.js found on PATH. A built bundle is committed
+    # to the repository, so this entry is not rebuilt on a git-based install.
     Platform("loongarch64", "", False),
     Platform("win32_x64", "win-x64", True),
     Platform("win32_arm64", "win-arm64", True),

@@ -88,6 +88,8 @@ base_wheel_bundles = [
     {
         # Python: no Node.js or browser builds are bundled for loongarch64.
         # The driver uses the Node.js on PATH; see playwright/_impl/_driver.py.
+        # Its bundle is committed to the repository, so a wheel built from a git
+        # checkout does not need a .upstream/ checkout (uv builds from git).
         "wheel": "linux_loongarch64.whl",
         "machine": "loongarch64",
         "platform": "linux",
